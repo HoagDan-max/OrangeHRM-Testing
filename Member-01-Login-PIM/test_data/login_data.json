@@ -1,0 +1,29 @@
+
+{
+    "invalid_username": {
+        "username": "InvalidUser123",
+        "expected_message": "Invalid credentials"
+    },
+    "invalid_password": {
+        "password": "WrongPassword123",
+        "expected_message": "Invalid credentials"
+    },
+    "invalid_credentials": {
+        "username": "InvalidUser123",
+        "password": "WrongPassword123",
+        "expected_message": "Invalid credentials"
+    },
+    "empty_username": {
+        "username": "",
+        "expected_message": "Required"
+    },
+    "empty_password": {
+        "password": "",
+        "expected_message": "Required"
+    },
+    "empty_credentials": {
+        "username": "",
+        "password": "",
+        "expected_message": "Required"
+    }
+}

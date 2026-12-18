@@ -1,0 +1,41 @@
+{
+    "valid_employee": {
+        "first_name": "Automation",
+        "middle_name": "Test",
+        "last_name": "Employee"
+    },
+    "without_middle_name": {
+        "first_name": "Automation",
+        "middle_name": "",
+        "last_name": "Employee"
+    },
+    "empty_first_name": {
+        "first_name": "",
+        "middle_name": "Test",
+        "last_name": "Employee",
+        "expected_message": "Required"
+    },
+    "empty_last_name": {
+        "first_name": "Automation",
+        "middle_name": "Test",
+        "last_name": "",
+        "expected_message": "Required"
+    },
+    "empty_required_fields": {
+        "first_name": "",
+        "middle_name": "",
+        "last_name": "",
+        "expected_message": "Required"
+    },
+    "duplicate_employee_id": {
+        "first_name": "Duplicate",
+        "middle_name": "Test",
+        "last_name": "Employee",
+        "expected_message": "Employee Id already exists"
+    },
+    "cancel_employee": {
+        "first_name": "Cancel",
+        "middle_name": "Test",
+        "last_name": "Employee"
+    }
+}

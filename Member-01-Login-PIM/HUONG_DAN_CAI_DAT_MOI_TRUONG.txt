@@ -1,0 +1,210 @@
+
+HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY KIỂM THỬ TỰ ĐỘNG ORANGEHRM
+============================================================
+
+1. THÔNG TIN DỰ ÁN
+
+Tên dự án: KiemThu_dan
+Đề tài: Kiểm thử tự động các chức năng đăng nhập và quản lý nhân viên trên hệ thống OrangeHRM.
+Công nghệ: Python, Selenium WebDriver, Pytest.
+Kiến trúc: Page Object Model (POM).
+Số lượng Automation Test Case: 32.
+
+2. YÊU CẦU MÔI TRƯỜNG
+
+- Python 3.13.8 (phiên bản đã sử dụng để kiểm thử).
+- Google Chrome.
+- Kết nối Internet.
+- PowerShell hoặc Terminal.
+- Visual Studio Code (khuyến nghị).
+
+3. MỞ DỰ ÁN
+
+Giải nén thư mục dự án nếu cần thiết.
+
+Mở thư mục KiemThu_dan bằng Visual Studio Code.
+
+Mở Terminal tại thư mục gốc của dự án.
+
+Kiểm tra phiên bản Python:
+
+    python --version
+
+4. TẠO MÔI TRƯỜNG ẢO
+
+    python -m venv venv
+
+Kích hoạt môi trường ảo trên Windows:
+
+    .\venv\Scripts\Activate.ps1
+
+Nếu PowerShell chặn script, thực hiện:
+
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Sau đó kích hoạt lại môi trường ảo.
+
+5. CÀI ĐẶT THƯ VIỆN
+
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+
+Kiểm tra tính tương thích của thư viện:
+
+    python -m pip check
+
+Kết quả mong đợi:
+
+    No broken requirements found.
+
+6. CẤU HÌNH MÔI TRƯỜNG
+
+Nếu chưa có file .env, thực hiện:
+
+    Copy-Item .env.example .env
+
+Mở file .env và cập nhật cấu hình.
+
+Ví dụ cấu hình cho OrangeHRM Demo:
+
+    BASE_URL=https://opensource-demo.orangehrmlive.com
+    USERNAME=Admin
+    PASSWORD=admin123
+    BROWSER=chrome
+    HEADLESS=false
+    EXPLICIT_WAIT=15
+
+Thông tin đăng nhập trên là tài khoản Demo công khai và có thể thay đổi theo thời điểm.
+
+Framework hiện chỉ hỗ trợ Google Chrome.
+
+Đặt HEADLESS=true nếu muốn chạy kiểm thử không hiển thị cửa sổ trình duyệt.
+
+7. KIỂM TRA SELENIUM WEBDRIVER
+
+    python check_browser.py
+
+Kết quả mong đợi:
+
+- Google Chrome được mở.
+- Trang đăng nhập OrangeHRM được hiển thị.
+- Terminal thông báo:
+
+    SUCCESS: Selenium WebDriver is working!
+
+Nhấn Enter để đóng trình duyệt.
+
+8. KIỂM TRA DANH SÁCH TEST CASE
+
+    python -m pytest tests/ --collect-only -q
+
+Kết quả mong đợi:
+
+    32 tests collected
+
+9. TẠO THƯ MỤC LƯU BÁO CÁO
+
+    New-Item -ItemType Directory -Force -Path reports, screenshots
+
+10. CHẠY TOÀN BỘ AUTOMATION TEST CASE
+
+    python -m pytest tests/ -v -s --html=reports/FULL_REGRESSION_NEW.html --self-contained-html
+
+Thời gian thực thi tham khảo: khoảng 15–25 phút, tùy thuộc vào môi trường và tốc độ phản hồi của website Demo.
+
+11. CHẠY TỪNG NHÓM CHỨC NĂNG
+
+Login & Logout:
+
+    python -m pytest tests/test_login.py -v -s
+
+Add Employee:
+
+    python -m pytest tests/test_add_employee.py -v -s
+
+Search Employee:
+
+    python -m pytest tests/test_search_employee.py -v -s
+
+Edit Employee:
+
+    python -m pytest tests/test_edit_employee.py -v -s
+
+Delete Employee:
+
+    python -m pytest tests/test_delete_employee.py -v -s
+
+12. CHẠY TEST CASE THEO MARKER
+
+Regression Testing:
+
+    python -m pytest -m regression -v -s
+
+Positive Testing:
+
+    python -m pytest -m positive -v -s
+
+Negative Testing:
+
+    python -m pytest -m negative -v -s
+
+Số lượng test case:
+
+- Regression: 32.
+- Positive: 18.
+- Negative: 14.
+
+13. XEM BÁO CÁO KIỂM THỬ
+
+Báo cáo HTML được lưu trong thư mục reports.
+
+Ảnh minh chứng được lưu trong thư mục screenshots.
+
+Mở báo cáo vừa tạo:
+
+    Start-Process .\reports\FULL_REGRESSION_NEW.html
+
+Mở báo cáo Full Regression chính thức đã thực thi trước đó (nếu được cung cấp cùng dự án):
+
+    Start-Process .\reports\FULL_REGRESSION_REPORT_02.html
+
+14. KẾT QUẢ KIỂM THỬ ĐÃ GHI NHẬN
+
+Ngày thực thi: 18/12/2026.
+
+Login & Logout: 8/8 PASS.
+Add Employee: 7/7 PASS.
+Search Employee: 7/7 PASS.
+Edit Employee: 7/7 PASS.
+Delete Employee: 3/3 PASS.
+
+Tổng số: 32 Test Case.
+Passed: 32.
+Failed: 0.
+Pass Rate: 100%.
+Thời gian thực thi: 955,72 giây (15 phút 55 giây).
+
+Kết quả trên được ghi nhận trong Full Regression lần 2.
+
+15. LƯU Ý KHI SỬ DỤNG
+
+- Không sao chép thư mục venv giữa các máy tính.
+- Tạo môi trường ảo mới khi chuyển sang máy khác.
+- Không đưa file .env chứa thông tin đăng nhập riêng tư lên Git.
+- Không chỉnh sửa hoặc xóa dữ liệu của người dùng khác trên hệ thống Demo.
+- Chỉ thực hiện các thao tác kiểm thử thay đổi dữ liệu trên nhân viên do test case tạo.
+- Dữ liệu trên OrangeHRM Demo có thể thay đổi hoặc được đặt lại.
+- Một số test case có thể bị ảnh hưởng bởi kết nối mạng hoặc dữ liệu dùng chung.
+- Không ghi đè báo cáo chính thức khi thực thi kiểm thử mới.
+- Kết quả 100% PASS chỉ áp dụng cho phạm vi 32 Automation Test Case đã triển khai.
+
+16. KẾT THÚC LÀM VIỆC
+
+Thoát môi trường ảo:
+
+    deactivate
+
+Để tìm hiểu chi tiết về kiến trúc, phạm vi kiểm thử, kết quả Regression, các khó khăn và hướng phát triển của dự án, vui lòng xem file README.md.
+
+============================================================
+KẾT THÚC TÀI LIỆU
