@@ -1,0 +1,16 @@
+{
+  "user": {
+    "role": "ESS",
+    "status": "Enabled",
+    "password": "HuyTest!2026Qa",
+    "short_password": "Aa1!",
+    "different_password": "HuyOther!2026Qa"
+  },
+  "work_shift": {
+    "from": "09:00 AM",
+    "to": "05:00 PM",
+    "duration": "8.00",
+    "invalid_end": "99:99 PM",
+    "assumed_name_limit": 50
+  }
+}
