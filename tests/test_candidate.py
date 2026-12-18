@@ -46,10 +46,13 @@ class AddCandidateTest(unittest.TestCase):
 
         os.makedirs("screenshots", exist_ok=True)
 
+        os.makedirs("reports", exist_ok=True)
+
         self.login_page = LoginPage(self.driver)
         self.candidate_page = CandidatePage(self.driver)
 
-        # LOGIN
+        # LOGIN ADMIN
+
         self.login_page.login_to_system(
             "Admin", "admin123"
         )
@@ -58,9 +61,9 @@ class AddCandidateTest(unittest.TestCase):
             EC.url_contains("dashboard")
         )
 
-        time.sleep(2)
-
-    # REC01 - THÊM ỨNG VIÊN HỢP LỆ
+    # ==================================================
+    # REC01 - ADD CANDIDATE SUCCESS
+    # ==================================================
 
     def test_add_candidate_success(self):
 
@@ -76,7 +79,7 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_save()
 
-        time.sleep(6)
+        time.sleep(5)
 
         self.driver.save_screenshot(
             "screenshots/REC01_Add_Candidate.png"
@@ -96,7 +99,9 @@ class AddCandidateTest(unittest.TestCase):
             page_text
         )
 
-    # REC02 - BỎ TRỐNG FIRST NAME
+    # ==================================================
+    # REC02 - BLANK FIRST NAME
+    # ==================================================
 
     def test_blank_firstname(self):
 
@@ -113,21 +118,17 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_save()
 
-        time.sleep(1)
-
         self.assertTrue(
             self.candidate_page.is_first_name_error_displayed()
-        )
-
-        self.driver.execute_script(
-            "window.scrollTo(0, 0);"
         )
 
         self.driver.save_screenshot(
             "screenshots/REC02_Blank_Firstname.png"
         )
 
-    # REC03 - BỎ TRỐNG LAST NAME
+    # ==================================================
+    # REC03 - BLANK LAST NAME
+    # ==================================================
 
     def test_blank_lastname(self):
 
@@ -144,21 +145,17 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_save()
 
-        time.sleep(1)
-
         self.assertTrue(
             self.candidate_page.is_last_name_error_displayed()
-        )
-
-        self.driver.execute_script(
-            "window.scrollTo(0, 0);"
         )
 
         self.driver.save_screenshot(
             "screenshots/REC03_Blank_Lastname.png"
         )
 
-    # REC04 - BỎ TRỐNG EMAIL
+    # ==================================================
+    # REC04 - BLANK EMAIL
+    # ==================================================
 
     def test_blank_email(self):
 
@@ -175,12 +172,6 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_save()
 
-        time.sleep(2)
-
-        self.driver.execute_script(
-            "window.scrollTo(0, 0);"
-        )
-
         self.driver.save_screenshot(
             "screenshots/REC04_Blank_Email.png"
         )
@@ -189,7 +180,9 @@ class AddCandidateTest(unittest.TestCase):
             self.candidate_page.is_email_error_displayed()
         )
 
-    # REC05 - EMAIL SAI ĐỊNH DẠNG
+    # ==================================================
+    # REC05 - INVALID EMAIL
+    # ==================================================
 
     def test_invalid_email_format(self):
 
@@ -206,12 +199,6 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_save()
 
-        time.sleep(2)
-
-        self.driver.execute_script(
-            "window.scrollTo(0, 0);"
-        )
-
         self.driver.save_screenshot(
             "screenshots/REC05_Invalid_Email.png"
         )
@@ -220,23 +207,20 @@ class AddCandidateTest(unittest.TestCase):
             self.candidate_page.is_email_invalid_error_displayed()
         )
 
-    # REC10 - TÌM KIẾM ỨNG VIÊN THEO TÊN
+    # ==================================================
+    # REC10 - SEARCH CANDIDATE BY NAME
+    # ==================================================
 
-    
     def test_search_candidate_by_name(self):
 
         self.candidate_page.open_recruitment()
 
-        # Nhập từ khóa và tìm đúng gợi ý
         self.candidate_page.enter_search_keyword(
             keyword="Automation",
             expected_name="Automation QA Tester"
         )
 
-        # Nhấn Search
         self.candidate_page.click_search(scroll=True)
-
-        time.sleep(3)
 
         result = self.candidate_page.get_search_result_text()
 
@@ -250,8 +234,9 @@ class AddCandidateTest(unittest.TestCase):
             "Không tìm thấy đúng ứng viên cần tìm"
         )
 
-
-    # REC12 - TÌM ỨNG VIÊN KHÔNG TỒN TẠI
+    # ==================================================
+    # REC12 - SEARCH CANDIDATE NOT FOUND
+    # ==================================================
 
     def test_search_candidate_not_found(self):
 
@@ -268,12 +253,6 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_search(scroll=False)
 
-        self.driver.execute_script(
-            "window.scrollTo(0, 0);"
-        )
-
-        time.sleep(2)
-
         self.driver.save_screenshot(
             "screenshots/REC12_Search_Not_Found.png"
         )
@@ -283,48 +262,50 @@ class AddCandidateTest(unittest.TestCase):
             "Không hiển thị Invalid dưới Candidate Name"
         )
 
-    
-    # REC13 - CẬP NHẬT ỨNG VIÊN
+    # ==================================================
+    # REC13 - UPDATE CANDIDATE EMAIL
+    # ==================================================
 
     def test_update_candidate_email(self):
 
-        # Mở Recruitment
+        # Bước 1: Mở Recruitment
         self.candidate_page.open_recruitment()
 
-        time.sleep(2)
-
-        # Tìm ứng viên cần cập nhật
+        # Bước 2: Tìm kiếm ứng viên
         self.candidate_page.enter_search_keyword(
             keyword="Automation",
             expected_name="Automation QA Tester"
         )
 
-        # Nhấn Search
+        # Bước 3: Nhấn Search
         self.candidate_page.click_search(scroll=True)
 
-        time.sleep(2)
+        # Bước 4: Nhấn biểu tượng con mắt View
+        self.candidate_page.click_view_candidate()
 
-        # Chọn Edit hồ sơ
-        self.candidate_page.click_edit_candidate()
+        # Bước 5: Nhấn Edit trên trang hồ sơ
+        self.candidate_page.click_edit_profile()
 
-        # Cập nhật Email
+        # Bước 6: Cập nhật Email
         new_email = "automationqa_updated@test.com"
 
         self.candidate_page.update_candidate_email(
             new_email
         )
 
-        # Nhấn Save
+        # Bước 7: Nhấn Save
         self.candidate_page.click_save()
 
-        time.sleep(4)
+        time.sleep(3)
 
-        # Mở lại danh sách Candidate
+        self.driver.save_screenshot(
+            "screenshots/REC13_After_Update.png"
+        )
+
+        # Bước 8: Quay lại danh sách Candidate
         self.candidate_page.open_recruitment()
 
-        time.sleep(2)
-
-        # Tìm lại ứng viên
+        # Bước 9: Tìm lại ứng viên
         self.candidate_page.enter_search_keyword(
             keyword="Automation",
             expected_name="Automation QA Tester"
@@ -332,13 +313,13 @@ class AddCandidateTest(unittest.TestCase):
 
         self.candidate_page.click_search(scroll=True)
 
-        time.sleep(2)
+        # Bước 10: Nhấn View để mở lại hồ sơ
+        self.candidate_page.click_view_candidate()
 
-        # Mở lại hồ sơ
-        self.candidate_page.click_edit_candidate()
-
-        # Kiểm tra Email mới
-        actual_email = self.candidate_page.get_candidate_email()
+        # Bước 11: Kiểm tra Email mới
+        actual_email = (
+            self.candidate_page.get_candidate_email()
+        )
 
         self.driver.save_screenshot(
             "screenshots/REC13_Update_Candidate.png"
@@ -347,14 +328,17 @@ class AddCandidateTest(unittest.TestCase):
         self.assertEqual(
             actual_email,
             new_email,
-            "Email mới chưa được lưu thành công"
+            "REC13 FAILED: Email mới chưa được lưu thành công"
         )
 
+    # ==================================================
+    # TEARDOWN
+    # ==================================================
 
     def tearDown(self):
 
-        time.sleep(2)
-        self.driver.quit()
+        if hasattr(self, "driver"):
+            self.driver.quit()
 
 
 if __name__ == "__main__":
@@ -362,8 +346,8 @@ if __name__ == "__main__":
     unittest.main(
         testRunner=HtmlTestRunner.HTMLTestRunner(
             output="reports",
-            report_name="Add_Candidate_Report",
-            report_title="OrangeHRM Add Candidate Test Report"
+            report_name="Candidate_Test_Report",
+            report_title="OrangeHRM Recruitment Test Report"
         ),
         verbosity=2
     )

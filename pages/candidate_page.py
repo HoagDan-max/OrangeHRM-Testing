@@ -2,6 +2,8 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.keys import Keys
 import time
 
 
@@ -11,10 +13,10 @@ class CandidatePage:
         self.driver = driver
         self.wait = WebDriverWait(driver, 20)
 
-        # LOCATORS
+        # ================= LOCATORS =================
 
         self.menu_recruitment = (
-            By.XPATH, "//span[text()='Recruitment']"
+            By.XPATH, "//span[normalize-space()='Recruitment']"
         )
 
         self.add_btn = (
@@ -27,19 +29,19 @@ class CandidatePage:
 
         self.email = (
             By.XPATH,
-            "//label[contains(text(),'Email')]/parent::div/following-sibling::div//input"
+            "//label[normalize-space()='Email']/ancestor::div[contains(@class,'oxd-input-group')]//input"
         )
 
         self.contact = (
             By.XPATH,
-            "//label[contains(text(),'Contact Number')]/parent::div/following-sibling::div//input"
+            "//label[normalize-space()='Contact Number']/ancestor::div[contains(@class,'oxd-input-group')]//input"
         )
 
         self.save_btn = (
             By.XPATH, "//button[normalize-space()='Save']"
         )
 
-        # Validation Add Candidate
+        # Validation
 
         self.first_name_error = (
             By.XPATH,
@@ -88,14 +90,21 @@ class CandidatePage:
             "//div[contains(@class,'oxd-input-group')][.//label[normalize-space()='Candidate Name']]//span[contains(@class,'oxd-input-field-error-message')]"
         )
 
-        self.edit_candidate_btn = (
+        # REC13 - View Candidate
+
+        self.view_candidate_btn = (
             By.XPATH,
-            "//div[@role='row'][.//div[normalize-space()='Automation QA Tester']]//button[.//i[contains(@class,'bi-pencil-fill')]]"
+            "//div[@role='row'][.//div[normalize-space()='Automation QA Tester']]//button[.//*[contains(@class,'bi-eye-fill')]]"
         )
 
+        # REC13 - Edit Candidate Profile
 
+        self.profile_edit_btn = (
+            By.CSS_SELECTOR,
+            ".oxd-switch-input"
+        )
 
-    # ACTIONS
+    # ================= NAVIGATION =================
 
     def open_recruitment(self):
 
@@ -109,8 +118,6 @@ class CandidatePage:
             EC.url_contains("viewCandidates")
         )
 
-        time.sleep(1)
-
     def click_add_candidate(self):
 
         self.wait.until(
@@ -119,11 +126,21 @@ class CandidatePage:
             )
         ).click()
 
-        time.sleep(1)
+        self.wait.until(
+            EC.visibility_of_element_located(
+                self.first_name
+            )
+        )
+
+    # ================= ADD CANDIDATE =================
 
     def fill_candidate_info(
-        self, fname, mname, lname,
-        email_text="", contact_text=""
+        self,
+        fname,
+        mname,
+        lname,
+        email_text="",
+        contact_text=""
     ):
 
         self.wait.until(
@@ -140,8 +157,6 @@ class CandidatePage:
             *self.last_name
         ).send_keys(lname)
 
-        time.sleep(1)
-
         if email_text:
             self.driver.find_element(
                 *self.email
@@ -152,8 +167,6 @@ class CandidatePage:
                 *self.contact
             ).send_keys(contact_text)
 
-        time.sleep(2)
-
     def click_save(self):
 
         self.wait.until(
@@ -162,7 +175,7 @@ class CandidatePage:
             )
         ).click()
 
-    # CHECK VALIDATION
+    # ================= VALIDATION =================
 
     def is_first_name_error_displayed(self):
 
@@ -174,7 +187,7 @@ class CandidatePage:
             )
             return error.is_displayed()
 
-        except Exception:
+        except TimeoutException:
             return False
 
     def is_last_name_error_displayed(self):
@@ -187,7 +200,7 @@ class CandidatePage:
             )
             return error.is_displayed()
 
-        except Exception:
+        except TimeoutException:
             return False
 
     def is_email_error_displayed(self):
@@ -200,7 +213,7 @@ class CandidatePage:
             )
             return error.text.strip() == "Required"
 
-        except Exception:
+        except TimeoutException:
             return False
 
     def is_email_invalid_error_displayed(self):
@@ -211,15 +224,17 @@ class CandidatePage:
                     self.email_error
                 )
             )
-            return error.is_displayed() and error.text.strip() != "Required"
 
-        except Exception:
+            return (
+                error.is_displayed()
+                and error.text.strip() != "Required"
+            )
+
+        except TimeoutException:
             return False
 
-    # SEARCH CANDIDATE
+    # ================= SEARCH CANDIDATE =================
 
-    
-    
     def enter_search_keyword(
         self,
         keyword,
@@ -228,13 +243,16 @@ class CandidatePage:
     ):
 
         box = self.wait.until(
-            EC.element_to_be_clickable(self.search_box)
+            EC.element_to_be_clickable(
+                self.search_box
+            )
         )
 
         box.clear()
         box.send_keys(keyword)
 
-        time.sleep(3)
+        # Đợi dropdown tải kết quả
+        time.sleep(7)
 
         if select_from_dropdown:
 
@@ -252,7 +270,10 @@ class CandidatePage:
 
                 print("Gợi ý tìm được:", name)
 
-                if expected_name and name.lower() == expected_name.lower():
+                if (
+                    expected_name
+                    and name.lower() == expected_name.lower()
+                ):
                     matched = suggestion
                     break
 
@@ -263,9 +284,6 @@ class CandidatePage:
 
             matched.click()
 
-            time.sleep(1)
-
-
     def select_no_records_found(self):
 
         self.wait.until(
@@ -273,8 +291,6 @@ class CandidatePage:
                 self.invalid_suggestion
             )
         ).click()
-
-        time.sleep(1)
 
     def click_search(self, scroll=True):
 
@@ -284,19 +300,18 @@ class CandidatePage:
             )
         ).click()
 
-        time.sleep(3)
+        table = self.wait.until(
+            EC.visibility_of_element_located(
+                self.table_result
+            )
+        )
 
         if scroll:
+
             self.driver.execute_script(
                 "arguments[0].scrollIntoView({block: 'center'});",
-                self.wait.until(
-                    EC.visibility_of_element_located(
-                        self.table_result
-                    )
-                )
+                table
             )
-
-            time.sleep(2)
 
     def get_search_result_text(self):
 
@@ -319,41 +334,108 @@ class CandidatePage:
 
             return error.text.strip() == "Invalid"
 
-        except Exception:
+        except TimeoutException:
             return False
-        
-    
-    # REC13 - CẬP NHẬT ỨNG VIÊN
 
-    def click_edit_candidate(self):
+    # ================= REC13 - UPDATE CANDIDATE =================
 
-        self.wait.until(
+    def click_view_candidate(self):
+
+        view_button = self.wait.until(
             EC.element_to_be_clickable(
-                self.edit_candidate_btn
-            )
-        ).click()
-
-        # Chờ trang chỉnh sửa hồ sơ
-        self.wait.until(
-            EC.visibility_of_element_located(
-                self.email
+                self.view_candidate_btn
             )
         )
 
-        time.sleep(2)
+        view_button.click()
+
+        # Chờ mở trang hồ sơ ứng viên
+        self.wait.until(
+            EC.url_contains("addCandidate/")
+        )
+
+        print(
+            "Đã mở hồ sơ:",
+            self.driver.current_url
+        )
+
+    def click_edit_profile(self):
+
+        # Chờ trang hồ sơ tải xong
+        self.wait.until(
+            EC.url_contains("addCandidate/")
+        )
+
+        # Tìm nút gạt Edit
+        edit_button = self.wait.until(
+            EC.presence_of_element_located(
+                self.profile_edit_btn
+            )
+        )
+
+        # Cuộn đến nút gạt
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block:'center'});",
+            edit_button
+        )
+
+        # Chờ nút có thể tương tác
+        self.wait.until(
+            EC.element_to_be_clickable(
+                self.profile_edit_btn
+            )
+        )
+
+        edit_button.click()
+
+        # Chờ Email có thể chỉnh sửa
+        self.wait.until(
+            lambda driver: driver.find_element(
+                *self.email
+            ).is_enabled()
+        )
+
+        print("Đã bật chế độ Edit thành công!")
 
     def update_candidate_email(self, new_email):
 
         email_box = self.wait.until(
-            EC.visibility_of_element_located(
+            EC.element_to_be_clickable(
                 self.email
             )
         )
 
-        email_box.clear()
+        # Click vào ô Email
+        email_box.click()
+
+        # Chọn toàn bộ nội dung cũ
+        email_box.send_keys(Keys.CONTROL, "a")
+
+        # Xóa nội dung cũ
+        email_box.send_keys(Keys.BACKSPACE)
+
+        # Kiểm tra đã xóa chưa
+        self.wait.until(
+            lambda driver: driver.find_element(
+                *self.email
+            ).get_attribute("value") == ""
+        )
+
+        print("Email sau khi xóa: Đã trống")
+
+        # Nhập Email mới
         email_box.send_keys(new_email)
 
-        time.sleep(1)
+        # Kiểm tra Email mới
+        self.wait.until(
+            lambda driver: driver.find_element(
+                *self.email
+            ).get_attribute("value") == new_email
+        )
+
+        actual_email = email_box.get_attribute("value")
+
+        print("Email sau khi nhập:", actual_email)
 
     def get_candidate_email(self):
 
@@ -365,3 +447,21 @@ class CandidatePage:
 
         return email_box.get_attribute("value")
 
+    def debug_edit_buttons(self):
+
+        buttons = self.driver.find_elements(
+            By.TAG_NAME, "button"
+        )
+
+        print("\n========== DANH SÁCH BUTTON ==========")
+
+        for index, button in enumerate(buttons):
+
+            print(
+                f"Button {index}:",
+                "Text =", button.text,
+                "| Class =", button.get_attribute("class"),
+                "| HTML =", button.get_attribute("outerHTML")
+            )
+
+        print("=====================================\n")
