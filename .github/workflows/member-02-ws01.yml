@@ -1,0 +1,66 @@
+name: Member 2 - WS01
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync_jira:
+        description: Update Test Result on Jira HRM-61
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: member-02-ws01
+
+jobs:
+  ws01:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Member_02_Admin_Management
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install Member 2 dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run existing WS01 test
+        id: test
+        env:
+          HEADLESS: 'true'
+          BASE_URL: ${{ vars.ORANGEHRM_BASE_URL || 'https://opensource-demo.orangehrmlive.com' }}
+          ORANGEHRM_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
+          ORANGEHRM_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
+        run: |
+          if [ -z "$ORANGEHRM_USERNAME" ] || [ -z "$ORANGEHRM_PASSWORD" ]; then
+            echo 'Set the ORANGEHRM_USERNAME and ORANGEHRM_PASSWORD Actions secrets.' >&2
+            exit 2
+          fi
+          python -m pytest 'tests/test_work_shifts.py::test_create_work_shift[WS01]' \
+            --junitxml=reports/WS01_CI.xml --html=reports/WS01_CI.html --self-contained-html
+
+      - name: Send WS01 result to Jira
+        if: ${{ !cancelled() && inputs.sync_jira && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        env:
+          JIRA_WEBHOOK_URL: ${{ secrets.JIRA_WEBHOOK_URL }}
+          JIRA_WEBHOOK_SECRET: ${{ secrets.JIRA_WEBHOOK_SECRET }}
+        run: python scripts/publish_ws01.py reports/WS01_CI.xml
+
+      - name: Upload WS01 report and screenshots
+        if: ${{ !cancelled() && (steps.test.outcome == 'success' || steps.test.outcome == 'failure') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: member-02-ws01
+          path: |
+            Member_02_Admin_Management/reports/WS01_CI.xml
+            Member_02_Admin_Management/reports/WS01_CI.html
+            Member_02_Admin_Management/screenshots/WS01_CI/
