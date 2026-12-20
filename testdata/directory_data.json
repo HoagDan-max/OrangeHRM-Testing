@@ -1,0 +1,17 @@
+{
+  "_note": "Sửa dữ liệu test của Directory tại đây.",
+
+  "search": {
+    "keyword": "a",
+    "_keyword_note": "Gõ keyword rồi chọn kết quả đầu tiên trong gợi ý. Có thể thay bằng họ tên đầy đủ nhân viên có thật."
+  },
+
+  "not_found_name": "ZZZZNotExist999",
+
+  "reset": {
+    "job_title": "QA Engineer",
+    "keyword": "a"
+  },
+
+  "default_job_title_text": "-- Select --"
+}

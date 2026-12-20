@@ -1,0 +1,16 @@
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec01_add_valid_candidate -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec02_blank_first_name -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec03_blank_last_name -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec04_blank_email -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec05_invalid_email_format -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec10_search_candidate_by_name -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec12_search_candidate_not_found -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec13_update_candidate -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec15_shortlist_candidate -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec17_create_vacancy -v
+py -m unittest tests.test_recruitment.RecruitmentTest.test_rec18_vacancy_blank_name -v
+
+py -m unittest tests.test_directory.DirectoryTest.test_dir01_display_directory -v
+py -m unittest tests.test_directory.DirectoryTest.test_dir02_search_by_name -v
+py -m unittest tests.test_directory.DirectoryTest.test_dir03_search_not_found -v
+py -m unittest tests.test_directory.DirectoryTest.test_dir07_reset_filter -v
