@@ -1,0 +1,91 @@
+{
+  "_note": "Sửa dữ liệu test của Recruitment tại đây. {rand} = 6 chữ cái ngẫu nhiên để không trùng.",
+
+  "messages": {
+    "saved": "Successfully Saved",
+    "updated": "Successfully Updated"
+  },
+
+  "candidate_valid": {
+    "first_name": "Auto{rand}",
+    "middle_name": "",
+    "last_name": "Tester",
+    "email": "auto.{rand}@test.com",
+    "contact": "0987654321",
+    "pick_vacancy": true
+  },
+
+  "candidate_invalid_cases": [
+    {
+      "id": "REC02_blank_first_name",
+      "first_name": "",
+      "middle_name": "",
+      "last_name": "Tester",
+      "email": "auto@test.com",
+      "contact": "0987654321",
+      "error_field": "first_name",
+      "error_message": "Required"
+    },
+    {
+      "id": "REC03_blank_last_name",
+      "first_name": "Automation",
+      "middle_name": "",
+      "last_name": "",
+      "email": "auto@test.com",
+      "contact": "0987654321",
+      "error_field": "last_name",
+      "error_message": "Required"
+    },
+    {
+      "id": "REC04_blank_email",
+      "first_name": "Automation",
+      "middle_name": "",
+      "last_name": "Tester",
+      "email": "",
+      "contact": "0987654321",
+      "error_field": "email",
+      "error_message": "Required"
+    },
+    {
+      "id": "REC05_invalid_email_format",
+      "first_name": "Automation",
+      "middle_name": "",
+      "last_name": "Tester",
+      "email": "abc123",
+      "contact": "0987654321",
+      "error_field": "email",
+      "error_message": "Expected format: admin@example.com"
+    }
+  ],
+
+  "search": {
+    "not_found_name": "ZZZZNotExist999"
+  },
+
+  "candidate_update": {
+    "last_name": "Updated",
+    "contact": "0911222333"
+  },
+
+  "shortlist": {
+    "notes": "Shortlisted by automation test",
+    "expected_status": "Shortlisted"
+  },
+
+  "vacancy_valid": {
+    "name": "Auto QA Vacancy {rand}",
+    "job_title": "QA Engineer",
+    "hiring_manager_keyword": "a",
+    "positions": "2",
+    "description": "Vacancy created by automation test"
+  },
+
+  "vacancy_blank_name": {
+    "name": "",
+    "job_title": "QA Engineer",
+    "hiring_manager_keyword": "a",
+    "positions": "1",
+    "description": "",
+    "error_message": "Required"
+  }
+}
